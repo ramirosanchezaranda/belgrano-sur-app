@@ -4,5 +4,23 @@ const $=id=>document.getElementById(id),min=t=>{let [h,m]=t.split(':').map(Numbe
 stops.forEach(([id,name])=>{['from','to'].forEach(k=>$(k).add(new Option(name,id)))});$('from').value='saenz';$('to').value='catan';$('date').value=new Date().toLocaleDateString('en-CA');let mode='arrival';
 function setMode(m){mode=m;$('arrive').classList.toggle('active',m==='arrival');$('leave').classList.toggle('active',m==='departure');$('timeLabel').firstChild.textContent=m==='arrival'?'Quiero llegar a las':'Quiero salir a las'}
 $('arrive').onclick=()=>setMode('arrival');$('leave').onclick=()=>setMode('departure');$('swap').onclick=()=>{let a=$('from').value;$('from').value=$('to').value;$('to').value=a};
-function search(){let from=$('from').value,to=$('to').value,target=min($('time').value),a=stops.findIndex(s=>s[0]===from),b=stops.findIndex(s=>s[0]===to);if(from===to){$('results').innerHTML='<p>Elegí estaciones diferentes para buscar.</p>';return}let found=trips.flatMap(([id,t])=>{if(!t[from]||!t[to])return[];let dep=min(t[from]),arr=min(t[to]);if((a<b&&dep>=arr)||(a>b&&dep<=arr))return[];let pivot=mode==='arrival'?arr:dep,diff=pivot-target;if(mode==='arrival'?diff>0:diff<0)return[];return[{id,dep,arr,duration:Math.abs(arr-dep),diff:Math.abs(diff)}]}).sort((x,y)=>x.diff-y.diff).slice(0,3);$('hint').textContent=new Date($('date').value+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})+' · '+(mode==='arrival'?'Llegada':'Salida')+' objetivo '+$('time').value;$('results').innerHTML=found.map((r,i)=>'<article class="trip"><div class="trip-top"><span class="train">TREN N° '+r.id+'</span>'+(i===0?'<span class="best">MEJOR OPCIÓN</span>':'')+'</div><div class="times"><div><span class="time-label">SALIDA</span><strong>'+fmt(r.dep)+'</strong><span class="station">'+stops[a][1]+'</span></div><div class="dur"><div class="rail"></div>'+r.duration+' min</div><div class="arr"><span class="time-label">LLEGADA</span><strong>'+fmt(r.arr)+' <small>('+r.duration+' min)</small></strong><span class="station">'+stops[b][1]+'</span></div></div><div class="foot"><span>'+(mode==='arrival'?'Llega':'Sale')+' '+(r.diff===0?'a la hora':r.diff+' min antes')+'</span><span>Servicio programado</span></div></article>').join('');}
+function search(){
+ const from=$('from').value,to=$('to').value,target=min($('time').value),a=stops.findIndex(s=>s[0]===from),b=stops.findIndex(s=>s[0]===to),date=$('date').value;
+ const day=new Date(date+'T12:00:00').getDay();
+ $('hint').textContent=new Date(date+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})+' · '+(mode==='arrival'?'Llegada':'Salida')+' objetivo '+$('time').value;
+ if(from===to){$('results').innerHTML='<p>Elegí estaciones diferentes para buscar.</p>';return}
+ // Esta base contiene únicamente una muestra parcial de días hábiles. Nunca reutilizarla para sábados o domingos.
+ if(day===0||day===6){$('results').innerHTML='<p><strong>No tenemos cargado un horario verificado para sábados y domingos.</strong><br>Para evitar mostrarte trenes incorrectos, no calculamos alternativas con el cronograma de días hábiles. Estamos incorporando el diagrama correspondiente.</p>';return}
+ let found=trips.flatMap(([id,t])=>{
+  if(!t[from]||!t[to])return[];
+  let dep=min(t[from]),arr=min(t[to]);
+  if((a<b&&dep>=arr)||(a>b&&dep<=arr))return[];
+  let pivot=mode==='arrival'?arr:dep,diff=pivot-target;
+  // Llegada: trenes que llegan como máximo a la hora objetivo. Salida: trenes que salen desde esa hora en adelante.
+  if(mode==='arrival'?diff>0:diff<0)return[];
+  return[{id,dep,arr,duration:Math.abs(arr-dep),diff:Math.abs(diff)}]
+ }).sort((x,y)=>x.diff-y.diff).slice(0,3);
+ if(!found.length){$('results').innerHTML='<p>No encontramos servicios en la muestra cargada que cumplan ese horario. Probá otro horario o consultá el cronograma oficial.</p>';return}
+ $('results').innerHTML=found.map((r,i)=>'<article class="trip"><div class="trip-top"><span class="train">TREN N° '+r.id+'</span>'+(i===0?'<span class="best">MÁS CERCANO</span>':'')+'</div><div class="times"><div><span class="time-label">SALIDA</span><strong>'+fmt(r.dep)+'</strong><span class="station">'+stops[a][1]+'</span></div><div class="dur"><div class="rail"></div>'+r.duration+' min</div><div class="arr"><span class="time-label">LLEGADA</span><strong>'+fmt(r.arr)+' <small>('+r.duration+' min)</small></strong><span class="station">'+stops[b][1]+'</span></div></div><div class="foot"><span>'+(mode==='arrival'?'Llega '+(r.diff===0?'a la hora':r.diff+' min antes'):'Sale '+(r.diff===0?'a la hora':r.diff+' min después'))+'</span><span>Horario de referencia</span></div></article>').join('');
+}
 $('search').onclick=search;search();
