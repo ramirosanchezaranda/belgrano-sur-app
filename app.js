@@ -1,26 +1,68 @@
-const stops=[['saenz','Dr. A. Sáenz'],['soldati','Villa Soldati'],['illia','Presidente Illia'],['lugano','Villa Lugano'],['madero','Villa Madero'],['fournier','Marinos del Fournier'],['tapiales','Tapiales'],['castello','Ing. Castello / Km 12'],['querandi','Querandí'],['laferrere','Laferrere'],['duarte','María Eva Duarte'],['independencia','Independencia'],['catan','González Catán'],['bonzi','Aldo Bonzi'],['mendeville','María S. de Mendeville'],['ingenieros','José Ingenieros'],['villegas','Justo Villegas'],['casanova','Isidro Casanova'],['castillo','Rafael Castillo'],['gomez','Merlo Gómez'],['libertad','Libertad'],['marinos','Marinos del Crucero Gral. Belgrano'],['junio','20 de Junio'],['marcos','Marcos Paz'],['villars','Villars'],['lozano','Lozano']];
-const trips=[['4201',{tapiales:'03:13',castello:'03:19',querandi:'03:23',laferrere:'03:27',duarte:'03:30',independencia:'03:36',catan:'03:42',bonzi:'03:46',mendeville:'03:52',ingenieros:'04:01'}],['3007',{saenz:'03:51',soldati:'03:59',illia:'04:01',lugano:'04:08',madero:'04:12',fournier:'04:15',tapiales:'04:22',castello:'04:26',querandi:'04:30',laferrere:'04:38',duarte:'04:42',independencia:'04:45',catan:'04:51'}],['3011',{saenz:'04:18',soldati:'04:26',illia:'04:28',lugano:'04:35',madero:'04:39',fournier:'04:42',tapiales:'04:49',castello:'04:53',querandi:'04:57',laferrere:'05:05',duarte:'05:09',independencia:'05:12',catan:'05:18'}],['3015',{saenz:'04:48',soldati:'04:56',illia:'04:58',lugano:'05:05',madero:'05:09',fournier:'05:12',tapiales:'05:19',castello:'05:23',querandi:'05:27',laferrere:'05:35',duarte:'05:39',independencia:'05:42',catan:'05:48'}],['3021',{saenz:'05:25',soldati:'05:33',illia:'05:35',lugano:'05:42',madero:'05:46',fournier:'05:49',tapiales:'05:56',castello:'06:00',querandi:'06:04',laferrere:'06:12',duarte:'06:16',independencia:'06:19',catan:'06:25'}],['3025',{saenz:'05:57',soldati:'06:05',illia:'06:07',lugano:'06:14',madero:'06:18',fournier:'06:21',tapiales:'06:28',castello:'06:32',querandi:'06:36',laferrere:'06:44',duarte:'06:48',independencia:'06:51',catan:'06:57'}],['3029',{saenz:'06:19',soldati:'06:27',illia:'06:29',lugano:'06:36',madero:'06:40',fournier:'06:43',tapiales:'06:50',castello:'06:54',querandi:'06:58',laferrere:'07:06',duarte:'07:10',independencia:'07:13',catan:'07:19'}],['3035',{saenz:'06:47',soldati:'06:55',illia:'06:57',lugano:'07:04',madero:'07:08',fournier:'07:11',tapiales:'07:18',castello:'07:22',querandi:'07:26',laferrere:'07:34',duarte:'07:38',independencia:'07:41',catan:'07:47'}],['3039',{saenz:'07:10',soldati:'07:18',illia:'07:20',lugano:'07:27',madero:'07:31',fournier:'07:34',tapiales:'07:41',castello:'07:45',querandi:'07:49',laferrere:'07:57',duarte:'08:01',independencia:'08:04',catan:'08:10'}],['3043',{saenz:'07:30',soldati:'07:38',illia:'07:40',lugano:'07:47',madero:'07:51',fournier:'07:54',tapiales:'08:01',castello:'08:05',querandi:'08:09',laferrere:'08:17',duarte:'08:21',independencia:'08:24',catan:'08:30'}],['3047',{saenz:'08:05',soldati:'08:13',illia:'08:15',lugano:'08:22',madero:'08:26',fournier:'08:29',tapiales:'08:36',castello:'08:40',querandi:'08:44',laferrere:'08:52',duarte:'08:56',independencia:'08:59',catan:'09:05'}],['3053',{saenz:'08:37',soldati:'08:45',illia:'08:48',lugano:'08:55',madero:'08:59',fournier:'09:02',tapiales:'09:08',castello:'09:12',querandi:'09:16',laferrere:'09:24',duarte:'09:28',independencia:'09:31',catan:'09:37'}],['3057',{saenz:'09:10',soldati:'09:18',illia:'09:20',lugano:'09:27',madero:'09:31',fournier:'09:34',tapiales:'09:41',castello:'09:45',querandi:'09:49',laferrere:'09:57',duarte:'10:01',independencia:'10:04',catan:'10:10'}],['3061',{saenz:'09:35',soldati:'09:43',illia:'09:45',lugano:'09:52',madero:'09:56',fournier:'09:59',tapiales:'10:06',castello:'10:10',querandi:'10:14',laferrere:'10:22',duarte:'10:26',independencia:'10:29',catan:'10:35'}],['3065',{saenz:'09:58',soldati:'10:06',illia:'10:08',lugano:'10:15',madero:'10:19',fournier:'10:22',tapiales:'10:29',castello:'10:33',querandi:'10:37',laferrere:'10:45',duarte:'10:49',independencia:'10:52',catan:'10:58'}],['3069',{saenz:'10:30',soldati:'10:38',illia:'10:40',lugano:'10:47',madero:'10:51',fournier:'10:54',tapiales:'11:01',castello:'11:05',querandi:'11:09',laferrere:'11:17',duarte:'11:21',independencia:'11:24',catan:'11:30'}]];
-const $=id=>document.getElementById(id),min=t=>{let [h,m]=t.split(':').map(Number);return h*60+m},fmt=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-stops.forEach(([id,name])=>{['from','to'].forEach(k=>$(k).add(new Option(name,id)))});$('from').value='saenz';$('to').value='catan';$('date').value=new Date().toLocaleDateString('en-CA');let mode='arrival';
-function setMode(m){mode=m;$('arrive').classList.toggle('active',m==='arrival');$('leave').classList.toggle('active',m==='departure');$('timeLabel').firstChild.textContent=m==='arrival'?'Quiero llegar a las':'Quiero salir a las'}
-$('arrive').onclick=()=>setMode('arrival');$('leave').onclick=()=>setMode('departure');$('swap').onclick=()=>{let a=$('from').value;$('from').value=$('to').value;$('to').value=a};
-function search(){
- const from=$('from').value,to=$('to').value,target=min($('time').value),a=stops.findIndex(s=>s[0]===from),b=stops.findIndex(s=>s[0]===to),date=$('date').value;
- const day=new Date(date+'T12:00:00').getDay();
- $('hint').textContent=new Date(date+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})+' · '+(mode==='arrival'?'Llegada':'Salida')+' objetivo '+$('time').value;
- if(from===to){$('results').innerHTML='<p>Elegí estaciones diferentes para buscar.</p>';return}
- // Esta base contiene únicamente una muestra parcial de días hábiles. Nunca reutilizarla para sábados o domingos.
- if(day===0||day===6){$('results').innerHTML='<p><strong>No tenemos cargado un horario verificado para sábados y domingos.</strong><br>Para evitar mostrarte trenes incorrectos, no calculamos alternativas con el cronograma de días hábiles. Estamos incorporando el diagrama correspondiente.</p>';return}
- let found=trips.flatMap(([id,t])=>{
-  if(!t[from]||!t[to])return[];
-  let dep=min(t[from]),arr=min(t[to]);
-  if((a<b&&dep>=arr)||(a>b&&dep<=arr))return[];
-  let pivot=mode==='arrival'?arr:dep,diff=pivot-target;
-  // Llegada: trenes que llegan como máximo a la hora objetivo. Salida: trenes que salen desde esa hora en adelante.
-  if(mode==='arrival'?diff>0:diff<0)return[];
-  return[{id,dep,arr,duration:Math.abs(arr-dep),diff:Math.abs(diff)}]
- }).sort((x,y)=>x.diff-y.diff).slice(0,3);
- if(!found.length){$('results').innerHTML='<p>No encontramos servicios en la muestra cargada que cumplan ese horario. Probá otro horario o consultá el cronograma oficial.</p>';return}
- $('results').innerHTML=found.map((r,i)=>'<article class="trip"><div class="trip-top"><span class="train">TREN N° '+r.id+'</span>'+(i===0?'<span class="best">MÁS CERCANO</span>':'')+'</div><div class="times"><div><span class="time-label">SALIDA</span><strong>'+fmt(r.dep)+'</strong><span class="station">'+stops[a][1]+'</span></div><div class="dur"><div class="rail"></div>'+r.duration+' min</div><div class="arr"><span class="time-label">LLEGADA</span><strong>'+fmt(r.arr)+' <small>('+r.duration+' min)</small></strong><span class="station">'+stops[b][1]+'</span></div></div><div class="foot"><span>'+(mode==='arrival'?'Llega '+(r.diff===0?'a la hora':r.diff+' min antes'):'Sale '+(r.diff===0?'a la hora':r.diff+' min después'))+'</span><span>Horario de referencia</span></div></article>').join('');
+const stops=[["saenz","Dr. A. Sáenz"],["soldati","Villa Soldati"],["illia","Pte. Illia"],["lugano","Villa Lugano"],["madero","Villa Madero"],["fournier","M. Del Fournier"],["tapiales","Tapiales"],["castello","Ing. Castello / Km 12"],["querandi","Querandí"],["laferrere","Laferrere"],["duarte","M. Eva Duarte"],["independencia","Independencia"],["catan","González Catán"],["bonzi","Aldo Bonzi"],["mendeville","María S. de Mendeville"],["ingenieros","José Ingenieros"],["villegas","J. Villegas"],["casanova","Isidro Casanova"],["castillo","Rafael Castillo"],["gomez","Merlo Gómez"],["libertad","Libertad"],["marinos","Marinos del Crucero Gral. Belgrano"]];
+const $=id=>document.getElementById(id),fmt=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+let mode="arrival",schedules=null;
+stops.forEach(([id,name])=>["from","to"].forEach(k=>$(k).add(new Option(name,id))));
+$("from").value="saenz";$("to").value="catan";$("date").value=localDate();
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function setMode(m){mode=m;$("arrive").classList.toggle("active",m==="arrival");$("leave").classList.toggle("active",m==="departure");$("timeLabel").firstChild.textContent=m==="arrival"?"Quiero llegar a las":"Quiero salir a las";}
+$("arrive").onclick=()=>setMode("arrival");$("leave").onclick=()=>setMode("departure");
+$("swap").onclick=()=>{const v=$("from").value;$("from").value=$("to").value;$("to").value=v;search();};
+function message(msg){$("results").innerHTML='<div class="empty">'+msg+'</div>';}
+const forwardX=[81.9,103.1,124.4,145.7,166.9,188.3,210.2,231.2,252.4,273.7,294.8,316.2,337.3,364.2,385,406,427.5,448.6,469.8,491.2,512.4,534.1];
+const reverseX=[81.9,103.1,124.4,145.7,166.9,188.3,210.2,231.2,252.4,280.9,301.9,323.2,344.6,365.6,386.6,408,429.3,450.3,471.3,493.1,514.5,535.4];
+const reverseIds=["marinos","libertad","gomez","castillo","casanova","villegas","ingenieros","mendeville","bonzi","catan","independencia","duarte","laferrere","querandi","castello","tapiales","fournier","madero","lugano","illia","soldati","saenz"];
+const forwardIds=stops.map(s=>s[0]);
+async function loadTimetable(){
+ const pdf=await pdfjsLib.getDocument("/api/timetable").promise;
+ const pages=[];
+ for(let pi=1;pi<=6;pi++){
+  const page=await pdf.getPage(pi),content=await page.getTextContent();
+  const items=content.items.filter(x=>x.str&&x.str.trim()).map(x=>({s:x.str.trim(),x:x.transform[4],y:x.transform[5],w:x.width}));
+  const centers=pi%2===1?forwardX:reverseX,ids=pi%2===1?forwardIds:reverseIds;
+  const rows=[];
+  for(const item of items){
+   if(/^\d{4}$/.test(item.s)&&item.x<75&&item.y>90&&item.y<900){
+    const vals={};
+    for(const t of items){
+     if(Math.abs(t.y-item.y)<1.8&&/^\d{2}:\d{2}$/.test(t.s)){
+      const center=t.x+t.w/2;
+      let ix=0;for(let j=1;j<centers.length;j++)if(Math.abs(centers[j]-center)<Math.abs(centers[ix]-center))ix=j;
+      if(Math.abs(centers[ix]-center)<9){const [h,m]=t.s.split(":").map(Number);vals[ids[ix]]=h*60+m;}
+     }
+    }
+    rows.push([item.s,vals]);
+   }
+  }
+  pages.push(rows);
+ }
+ return {
+  weekday:[...pages[0],...pages[1]],
+  saturday:[...pages[2],...pages[3]],
+  sunday:[...pages[4],...pages[5]]
+ };
 }
-$('search').onclick=search;search();
+function search(){
+ if(!schedules){message("Cargando el diagrama oficial…");return;}
+ const from=$("from").value,to=$("to").value,target=$("time").value.split(":").reduce((a,v,i)=>a+(i?+v:+v*60),0),date=$("date").value;
+ if(!date){message("Elegí el día del viaje.");return;}
+ const wd=new Date(date+"T12:00:00").getDay(),key=wd===0?"sunday":wd===6?"saturday":"weekday";
+ const dayLabel=wd===0?"Domingo / feriado":wd===6?"Sábado":"Lunes a viernes";
+ const label=new Date(date+"T12:00:00").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
+ $("hint").textContent=label+" · "+dayLabel+" · "+(mode==="arrival"?"Llegada":"Salida")+" objetivo "+$("time").value;
+ if(from===to){message("Elegí dos estaciones diferentes.");return;}
+ const found=[];
+ for(const [train,times] of schedules[key]){
+  if(times[from]===undefined||times[to]===undefined)continue;
+  const dep=times[from],arr=times[to];if(dep>=arr)continue;
+  const delta=mode==="arrival"?target-arr:dep-target;if(delta<0)continue;
+  found.push({train,dep,arr,duration:arr-dep,delta});
+ }
+ found.sort((a,b)=>a.delta-b.delta||a.dep-b.dep);
+ const results=found.slice(0,3);
+ if(!results.length){message("No hay servicios en el diagrama que cumplan ese horario para este recorrido. Probá otro horario o sentido.");return;}
+ $("results").innerHTML=results.map((r,i)=>'<article class="trip"><div class="trip-top"><span class="train">TREN N° '+r.train+'</span>'+(i===0?'<span class="best">MÁS CERCANO</span>':'')+'</div><div class="times"><div><span class="time-label">SALIDA</span><strong>'+fmt(r.dep)+'</strong><span class="station">'+stops.find(s=>s[0]===from)[1]+'</span></div><div class="dur"><div class="rail"></div>'+r.duration+' min</div><div class="arr"><span class="time-label">LLEGADA</span><strong>'+fmt(r.arr)+' <small>('+r.duration+' min)</small></strong><span class="station">'+stops.find(s=>s[0]===to)[1]+'</span></div></div><div class="foot"><span>'+(mode==="arrival"?"Llega "+(r.delta===0?"a la hora":r.delta+" min antes"):"Sale "+(r.delta===0?"a la hora":r.delta+" min después"))+'</span><span>Diagrama oficial · 25/05/2026</span></div></article>').join("");
+}
+$("search").onclick=search;
+["date","time","from","to"].forEach(id=>$(id).addEventListener("change",search));
+loadTimetable().then(data=>{schedules=data;search();}).catch(err=>{console.error(err);message("No se pudo leer el PDF oficial. Recargá la página o consultá el cronograma publicado por Trenes Argentinos.");});
